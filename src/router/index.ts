@@ -232,7 +232,7 @@ router.beforeEach(async (to) => {
     !to.path.startsWith('/admin')
   ) {
     const subStore = useSubscriptionStore()
-    if (!subStore.subscription) await subStore.load()
+    await subStore.ensureLoaded()
     if (subStore.blocked) {
       return { name: 'settings', query: { payment: 'required' } }
     }

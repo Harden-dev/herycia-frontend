@@ -36,7 +36,7 @@ const metrics = computed(() => (overview.value ? overviewMetricCards(overview.va
 onMounted(async () => {
   loading.value = true
   error.value = null
-  if (!subscriptionStore.subscription) await subscriptionStore.load()
+  await subscriptionStore.ensureLoaded()
   const today = new Date().toISOString().slice(0, 10)
   try {
     const overviewRes = await fetchDashboardOverview(today)

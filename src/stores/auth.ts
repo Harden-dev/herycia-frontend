@@ -132,7 +132,6 @@ export const useAuthStore = defineStore('auth', () => {
       setSession(access_token, authUser)
       // /me complète le salon (logo compris) que la réponse de connexion peut omettre.
       if (authUser.role !== 'super_admin') {
-        void useSubscriptionStore().load()
         void fetchMe({ logoutOnError: false })
       }
       return response
