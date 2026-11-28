@@ -6,7 +6,7 @@ import type { SubscriptionDetailData } from '@/types/plan'
 
 const service = vi.hoisted(() => ({
   fetchSubscriptionDetail: vi.fn<typeof SubscriptionService.fetchSubscriptionDetail>(),
-  initializeSubscriptionPayment: vi.fn(),
+  initializeSubscriptionPayment: vi.fn<typeof SubscriptionService.initializeSubscriptionPayment>(),
 }))
 vi.mock('@/services/subscription.service', () => service)
 
