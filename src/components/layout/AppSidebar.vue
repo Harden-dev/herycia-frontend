@@ -6,6 +6,7 @@ import { motion } from 'motion-v'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { APP_SETTINGS_NAV_ITEM, filterAppNavItems } from '@/lib/app-navigation'
+import { canAccessSettings } from '@/lib/permissions'
 import { resolveMediaUrl } from '@/lib/utils'
 import { useAuthStore } from '@/stores/auth'
 import { useSalonStore } from '@/stores/salon'
@@ -111,6 +112,7 @@ const pillTransition = { type: 'spring', stiffness: 520, damping: 40, mass: 0.9 
 
     <div class="space-y-0.5 p-3">
       <Button
+        v-if="canAccessSettings(authStore.role)"
         variant="ghost"
         as-child
         class="group/nav w-full justify-start gap-3 font-normal text-muted-foreground hover:bg-success-50/60"
