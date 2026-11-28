@@ -9,7 +9,7 @@ import {
   IconUserCircle,
   IconUsers,
 } from '@tabler/icons-vue'
-import { canManagePayments, canManageTeam } from '@/lib/permissions'
+import { canAccessSettings, canManagePayments, canManageTeam } from '@/lib/permissions'
 
 export interface AppNavItem {
   label: string
@@ -109,5 +109,5 @@ export function mobileMoreNavItems(
   canUseAnalytics: boolean,
 ): AppNavItem[] {
   const items = filterAppNavItems(role, canUseAnalytics).filter((item) => !item.mobilePrimary)
-  return [...items, APP_SETTINGS_NAV_ITEM]
+  return canAccessSettings(role) ? [...items, APP_SETTINGS_NAV_ITEM] : items
 }

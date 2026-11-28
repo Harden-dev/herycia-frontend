@@ -16,7 +16,7 @@ const mainRef = ref<HTMLElement | null>(null)
 
 onMounted(() => {
   if (authStore.token && authStore.role !== 'super_admin') {
-    void subscriptionStore.load()
+    void subscriptionStore.ensureLoaded()
   }
 })
 

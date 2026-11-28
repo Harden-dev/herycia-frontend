@@ -4,11 +4,19 @@ import { useRouter } from 'vue-router'
 import { IconSparkles } from '@tabler/icons-vue'
 import { Button } from '@/components/ui/button'
 import { usePaystackCheckout } from '@/composables/usePaystackCheckout'
+import { canAccessSettings } from '@/lib/permissions'
 import { formatCFA } from '@/lib/utils'
+import { useAuthStore } from '@/stores/auth'
 import { useSubscriptionStore } from '@/stores/subscription'
 
 const router = useRouter()
 const store = useSubscriptionStore()
+const authStore = useAuthStore()
+
+/** Le coiffeur ne gère pas l'abonnement : il ne voit pas le bandeau. */
+const visible = computed(
+  () => canAccessSettings(authStore.role) && (store.showTrialBanner || store.showPaymentCta),
+)
 const { paying, locked, checkout } = usePaystackCheckout()
 
 const cta = computed(() => store.subscriptionCta)
@@ -37,7 +45,7 @@ async function onCtaClick() {
 
 <template>
   <div
-    v-if="store.showTrialBanner || store.showPaymentCta"
+    v-if="visible"
     class="flex flex-col gap-3 rounded-xl border border-primary-200 bg-primary-50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
   >
     <div class="flex items-start gap-3">

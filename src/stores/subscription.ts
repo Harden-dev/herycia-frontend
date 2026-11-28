@@ -1,3 +1,4 @@
+import axios from 'axios'
 import { computed, ref, shallowRef } from 'vue'
 import { defineStore } from 'pinia'
 import { getApiErrorMessage } from '@/lib/api'
@@ -29,6 +30,12 @@ export const useSubscriptionStore = defineStore('subscription', () => {
   const error = ref<string | null>(null)
   const upgradeModalOpen = ref(false)
   const blocked = ref(false)
+  /** Détail déjà chargé une fois avec succès. */
+  const loaded = ref(false)
+  /** L'API a répondu 403 : ce rôle n'a pas accès au détail, on ne redemande plus. */
+  const forbidden = ref(false)
+  /** Requête de détail en cours : les appels simultanés la partagent. */
+  let loadRequest: Promise<SubscriptionDetailData | null> | null = null
 
   /* Paiement d'abonnement : état partagé par tous les boutons « Payer » (bannière, paramètres, dialogue). */
   const paymentPaying = ref(false)
@@ -104,20 +111,35 @@ export const useSubscriptionStore = defineStore('subscription', () => {
     blocked.value = isSubscriptionBlocked(subscription.value)
   }
 
-  async function load() {
+  /** Recharge le détail. Partage la requête en cours et n'insiste pas après un 403. */
+  function load(): Promise<SubscriptionDetailData | null> {
+    if (forbidden.value) return Promise.resolve(null)
+    if (loadRequest) return loadRequest
     loading.value = true
     error.value = null
-    try {
-      const response = await fetchSubscriptionDetail()
-      if (!response.success) throw new Error(response.message)
-      applyDetail(response.data)
-      return response.data
-    } catch (e) {
-      error.value = getApiErrorMessage(e)
-      return null
-    } finally {
-      loading.value = false
-    }
+    loadRequest = (async () => {
+      try {
+        const response = await fetchSubscriptionDetail()
+        if (!response.success) throw new Error(response.message)
+        applyDetail(response.data)
+        loaded.value = true
+        return response.data
+      } catch (e) {
+        if (axios.isAxiosError(e) && e.response?.status === 403) forbidden.value = true
+        error.value = getApiErrorMessage(e)
+        return null
+      } finally {
+        loading.value = false
+        loadRequest = null
+      }
+    })()
+    return loadRequest
+  }
+
+  /** Charge le détail seulement s'il ne l'a pas encore été. */
+  async function ensureLoaded() {
+    if (loaded.value || forbidden.value) return
+    await load()
   }
 
   async function ensurePublicPlans() {
@@ -158,6 +180,8 @@ export const useSubscriptionStore = defineStore('subscription', () => {
     publicPlans.value = []
     error.value = null
     blocked.value = false
+    loaded.value = false
+    forbidden.value = false
     upgradeModalOpen.value = false
     paymentError.value = null
   }
@@ -165,6 +189,9 @@ export const useSubscriptionStore = defineStore('subscription', () => {
   return {
     subscription,
     usage,
+    loaded,
+    forbidden,
+    ensureLoaded,
     publicPlans,
     loading,
     error,

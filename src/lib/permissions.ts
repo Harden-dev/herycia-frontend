@@ -12,6 +12,11 @@ export function canManageTeam(role: string | undefined): boolean {
   return role === 'admin'
 }
 
+/** Le coiffeur n'a pas accès aux paramètres du salon (ni le lien, ni la page). */
+export function canAccessSettings(role: string | undefined): boolean {
+  return Boolean(role) && role !== 'stylist'
+}
+
 export function canManageServices(role: string | undefined): boolean {
   return role === 'admin'
 }
