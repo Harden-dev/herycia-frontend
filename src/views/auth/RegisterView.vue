@@ -6,6 +6,16 @@ import AuthField from '@/components/auth/AuthField.vue'
 import { ApiRequestError } from '@/lib/api'
 import { SALON_CITIES } from '@/lib/permissions'
 import { getSelectedPlanCode, SELECTED_PLAN_KEY } from '@/lib/subscription'
+import {
+  collectErrors,
+  fieldError,
+  labelName,
+  normalizeOptionalPhoneCI,
+  normalizePhoneCI,
+  optionalPhoneCI,
+  personName,
+  phoneCI,
+} from '@/lib/validators'
 import { fetchPublicPlans } from '@/services/plans.service'
 import { useAuthStore } from '@/stores/auth'
 import type { PublicPlan } from '@/types/plan'
@@ -94,6 +104,17 @@ async function onSubmit() {
     return
   }
 
+  const clientErrors = collectErrors({
+    salon_name: fieldError(labelName, salon_name.value),
+    admin_name: fieldError(personName, admin_name.value),
+    phone: fieldError(phoneCI, phone.value),
+    whatsapp_number: fieldError(optionalPhoneCI, whatsapp_number.value),
+  })
+  if (Object.keys(clientErrors).length > 0) {
+    fieldErrors.value = clientErrors
+    return
+  }
+
   submitting.value = true
   formError.value = null
   fieldErrors.value = {}
@@ -102,11 +123,11 @@ async function onSubmit() {
 
   try {
     await authStore.register({
-      salon_name: salon_name.value,
+      salon_name: salon_name.value.trim(),
       city: city.value,
-      whatsapp_number: whatsapp_number.value,
-      admin_name: admin_name.value,
-      phone: phone.value,
+      whatsapp_number: normalizeOptionalPhoneCI(whatsapp_number.value) ?? '',
+      admin_name: admin_name.value.trim(),
+      phone: normalizePhoneCI(phone.value),
       password: password.value,
       password_confirmation: password_confirmation.value,
       plan_code: planCode.value,
@@ -129,7 +150,7 @@ async function onSubmit() {
 </script>
 
 <template>
-  <form class="flex flex-col gap-4" @submit.prevent="onSubmit">
+  <form class="flex flex-col gap-3" @submit.prevent="onSubmit">
     <p
       v-if="formError"
       class="rounded-lg bg-danger-50 px-3 py-2 text-sm text-danger-800"
@@ -140,25 +161,24 @@ async function onSubmit() {
 
     <p v-if="fieldErrors.plan_code" class="text-xs text-danger-600">{{ fieldErrors.plan_code }}</p>
 
-    <div
+    <p
       v-if="selectedPlan"
-      class="rounded-xl border border-primary-200 bg-primary-50 px-4 py-3 text-sm"
+      class="rounded-lg border border-primary-200 bg-primary-50 px-3 py-2 text-xs text-primary-700"
     >
-      <p class="font-medium text-primary-900">
+      <span class="font-medium text-primary-900">
         Plan {{ selectedPlan.name }} — {{ selectedPlan.price_label }}
-      </p>
-      <p class="mt-0.5 text-xs text-primary-700/80">
-        {{ selectedPlan.max_employees_label }} · 7 jours d'essai inclus
-      </p>
-    </div>
+      </span>
+      · {{ selectedPlan.max_employees_label }} · 7 jours d'essai inclus
+    </p>
 
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <div class="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
       <AuthField
         id="salon_name"
         v-model="salon_name"
         label="Nom du salon"
         placeholder="Ex: Michel Hair"
         required
+        :maxlength="100"
         :icon="IconBuildingStore"
         :error="fieldErrors.salon_name"
       />
@@ -168,6 +188,7 @@ async function onSubmit() {
         label="Nom du gérant"
         placeholder="Ex: Michel Kouassi"
         required
+        :maxlength="100"
         :icon="IconUser"
         :error="fieldErrors.admin_name"
       />

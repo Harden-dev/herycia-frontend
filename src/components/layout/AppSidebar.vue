@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { IconScissors } from '@tabler/icons-vue'
+import { motion } from 'motion-v'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { APP_SETTINGS_NAV_ITEM, filterAppNavItems } from '@/lib/app-navigation'
@@ -48,6 +49,9 @@ const planBadge = computed(() => {
 function isActive(path: string) {
   return route.path === path || route.path.startsWith(`${path}/`)
 }
+
+/** Pastille de l'élément actif : elle glisse d'un lien à l'autre (layoutId partagé). */
+const pillTransition = { type: 'spring', stiffness: 520, damping: 40, mass: 0.9 } as const
 </script>
 
 <template>
@@ -75,18 +79,29 @@ function isActive(path: string) {
         :key="item.to"
         variant="ghost"
         as-child
-        class="w-full justify-start gap-3 rounded-md font-normal hover:bg-success-50"
+        class="group/nav w-full justify-start gap-3 rounded-md font-normal hover:bg-success-50/60"
         :class="
           isActive(item.to)
-            ? 'bg-success-50 text-success-800 hover:bg-success-50'
+            ? 'text-success-800 hover:bg-transparent hover:text-success-800'
             : 'text-muted-foreground'
         "
       >
         <RouterLink
           :to="item.to"
-          class="inline-flex w-full cursor-pointer items-center gap-3 px-3 py-2"
+          class="relative isolate inline-flex w-full cursor-pointer items-center gap-3 px-3 py-2"
         >
-          <component :is="item.icon" :size="18" :stroke-width="1.5" />
+          <motion.span
+            v-if="isActive(item.to)"
+            layout-id="sidebar-active"
+            class="absolute inset-0 -z-10 rounded-md bg-success-50"
+            :transition="pillTransition"
+          />
+          <component
+            :is="item.icon"
+            :size="18"
+            :stroke-width="1.5"
+            class="transition-transform duration-200 ease-[var(--ease-out-quart)] group-hover/nav:translate-x-0.5"
+          />
           {{ item.label }}
         </RouterLink>
       </Button>
@@ -98,14 +113,27 @@ function isActive(path: string) {
       <Button
         variant="ghost"
         as-child
-        class="w-full justify-start gap-3 font-normal text-muted-foreground hover:bg-success-50"
-        :class="isActive('/settings') ? 'bg-success-50 text-success-800 hover:bg-success-50' : ''"
+        class="group/nav w-full justify-start gap-3 font-normal text-muted-foreground hover:bg-success-50/60"
+        :class="
+          isActive('/settings') ? 'text-success-800 hover:bg-transparent hover:text-success-800' : ''
+        "
       >
         <RouterLink
           :to="APP_SETTINGS_NAV_ITEM.to"
-          class="inline-flex w-full cursor-pointer items-center gap-3 px-3 py-2"
+          class="relative isolate inline-flex w-full cursor-pointer items-center gap-3 px-3 py-2"
         >
-          <component :is="APP_SETTINGS_NAV_ITEM.icon" :size="18" :stroke-width="1.5" />
+          <motion.span
+            v-if="isActive('/settings')"
+            layout-id="sidebar-active"
+            class="absolute inset-0 -z-10 rounded-md bg-success-50"
+            :transition="pillTransition"
+          />
+          <component
+            :is="APP_SETTINGS_NAV_ITEM.icon"
+            :size="18"
+            :stroke-width="1.5"
+            class="transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover/nav:rotate-45"
+          />
           {{ APP_SETTINGS_NAV_ITEM.label }}
         </RouterLink>
       </Button>

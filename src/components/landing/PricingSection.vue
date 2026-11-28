@@ -44,18 +44,18 @@ function price(plan: PublicPlan) {
 <template>
   <section id="tarifs" class="landing-cream px-4 py-20 md:px-10 md:py-28">
     <div class="mx-auto max-w-6xl">
-      <LandingReveal class="mb-12">
+      <LandingReveal class="mb-12 text-center">
         <p class="text-xs font-medium uppercase tracking-[0.3em] text-muted-foreground">Tarifs</p>
         <h2 class="mt-4 text-[30px] font-semibold uppercase leading-[1.08] tracking-tight md:text-[44px]">
           Deux offres,
           <span class="landing-serif text-[1.15em] text-primary-600">sans engagement.</span>
         </h2>
-        <p class="mt-4 max-w-xl text-[16px] text-muted-foreground">
+        <p class="mx-auto mt-4 max-w-xl text-[16px] text-muted-foreground">
           7 jours d’essai gratuit sur chaque offre, sans carte bancaire. Vous choisissez ensuite.
         </p>
       </LandingReveal>
 
-      <div class="grid max-w-4xl gap-6 md:grid-cols-2" data-testid="pricing-plans">
+      <div class="mx-auto grid max-w-4xl gap-6 md:grid-cols-2" data-testid="pricing-plans">
         <LandingReveal v-for="(plan, index) in plans" :key="plan.id" :delay="index * 0.12" class="h-full">
         <article
           class="flex h-full flex-col rounded-xl border bg-card p-6 transition-shadow duration-300 hover:shadow-[0_20px_50px_-20px_rgb(61_43_2/0.25)] md:p-8"

@@ -134,7 +134,7 @@ const labelStep = computed(() => {
         v-if="areaPath"
         :d="areaPath"
         :fill="`url(#area-${variant})`"
-        class="transition-all duration-500"
+        class="m-fade-late transition-all duration-500"
       />
       <path
         v-if="linePath"
@@ -144,7 +144,8 @@ const labelStep = computed(() => {
         stroke-width="2.5"
         stroke-linecap="round"
         stroke-linejoin="round"
-        class="transition-all duration-500"
+        pathLength="1"
+        class="m-draw transition-all duration-500"
       />
 
       <circle
@@ -156,7 +157,8 @@ const labelStep = computed(() => {
         fill="white"
         :stroke="palette.dot"
         stroke-width="2"
-        class="transition-all duration-500"
+        class="m-pop transition-all duration-500"
+        :style="{ '--i': i }"
       />
     </svg>
 

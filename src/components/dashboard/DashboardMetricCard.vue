@@ -8,6 +8,7 @@ import {
   IconUserCheck,
   IconUsers,
 } from '@tabler/icons-vue'
+import AnimatedNumber from '@/components/shared/AnimatedNumber.vue'
 defineProps<{
   label: string
   value: string | number
@@ -34,11 +35,11 @@ const accentStyles = {
 
 <template>
   <div
-    class="group rounded-xl border border-border bg-card p-5 transition-all duration-200 hover:border-primary-200 hover:shadow-[0_8px_24px_rgb(15_110_86_/_0.08)]"
+    class="group rounded-xl border border-border bg-card p-5 transition-[border-color,box-shadow,translate] duration-300 ease-[var(--ease-out-quart)] hover:-translate-y-0.5 hover:border-primary-200 hover:shadow-[0_10px_28px_-6px_rgb(184_134_11_/_0.18)]"
   >
     <div class="mb-4 flex items-start justify-between">
       <div
-        class="flex h-10 w-10 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-105"
+        class="flex h-10 w-10 items-center justify-center rounded-xl transition-transform duration-500 ease-[var(--ease-spring)] group-hover:-rotate-6 group-hover:scale-110"
         :class="accentStyles[accent]"
       >
         <component :is="icons[iconKey]" :size="20" :stroke-width="2" />
@@ -58,6 +59,8 @@ const accentStyles = {
       </span>
     </div>
     <p class="text-xs text-muted-foreground">{{ label }}</p>
-    <p class="mt-1 text-2xl font-medium tracking-tight text-foreground">{{ value }}</p>
+    <p class="mt-1 text-2xl font-medium tracking-tight text-foreground">
+      <AnimatedNumber :value="value" />
+    </p>
   </div>
 </template>
