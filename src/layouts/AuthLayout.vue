@@ -19,10 +19,7 @@ const heading = computed(() => {
     return { title: 'Connexion', text: 'Accédez à l’espace de gestion de votre salon.' }
   }
   if (isRegister.value) {
-    return {
-      title: 'Créer le compte de votre salon',
-      text: 'Quelques informations suffisent pour commencer.',
-    }
+    return { title: 'Créer le compte de votre salon', text: '' }
   }
   return null
 })
@@ -30,28 +27,34 @@ const heading = computed(() => {
 
 <template>
   <div class="auth-page flex min-h-screen bg-card">
-    <div class="flex flex-1 flex-col px-6 py-8 sm:px-10 lg:px-16">
+    <div class="flex flex-1 flex-col px-6 py-6 sm:px-10 lg:px-16">
       <RouterLink to="/" class="w-fit rounded-lg" aria-label="MANYAN, retour à l’accueil">
         <BrandLogo size="lg" />
       </RouterLink>
 
-      <main class="mx-auto flex w-full flex-1 flex-col justify-center py-12" :class="formMaxWidth">
-        <div v-if="heading" class="mb-8">
+      <main class="mx-auto flex w-full flex-1 flex-col justify-center py-6" :class="formMaxWidth">
+        <div v-if="heading" class="mb-6">
           <h1 class="text-2xl font-semibold text-foreground md:text-[28px]">
             {{ heading.title }}
           </h1>
-          <p class="mt-2 text-sm text-muted-foreground">{{ heading.text }}</p>
+          <p v-if="heading.text" class="mt-2 text-sm text-muted-foreground">{{ heading.text }}</p>
         </div>
 
-        <RouterView />
+        <RouterView v-slot="{ Component, route: viewRoute }">
+          <Transition name="page" mode="out-in">
+            <div :key="viewRoute.path">
+              <component :is="Component" />
+            </div>
+          </Transition>
+        </RouterView>
 
-        <p v-if="isLogin" class="mt-8 text-center text-sm text-muted-foreground">
+        <p v-if="isLogin" class="mt-6 text-center text-sm text-muted-foreground">
           Pas encore de compte ?
           <RouterLink :to="registerTo" class="font-medium text-primary-600 hover:text-primary-800">
             Créer un compte
           </RouterLink>
         </p>
-        <p v-else-if="isRegister" class="mt-8 text-center text-sm text-muted-foreground">
+        <p v-else-if="isRegister" class="mt-6 text-center text-sm text-muted-foreground">
           Déjà un compte ?
           <RouterLink to="/login" class="font-medium text-primary-600 hover:text-primary-800">
             Se connecter
@@ -59,7 +62,6 @@ const heading = computed(() => {
         </p>
       </main>
 
-      <p class="text-xs text-muted-foreground">© {{ new Date().getFullYear() }} MANYAN</p>
     </div>
 
     <AuthBrandPanel />

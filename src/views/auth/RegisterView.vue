@@ -150,7 +150,7 @@ async function onSubmit() {
 </script>
 
 <template>
-  <form class="flex flex-col gap-4" @submit.prevent="onSubmit">
+  <form class="flex flex-col gap-3" @submit.prevent="onSubmit">
     <p
       v-if="formError"
       class="rounded-lg bg-danger-50 px-3 py-2 text-sm text-danger-800"
@@ -161,19 +161,17 @@ async function onSubmit() {
 
     <p v-if="fieldErrors.plan_code" class="text-xs text-danger-600">{{ fieldErrors.plan_code }}</p>
 
-    <div
+    <p
       v-if="selectedPlan"
-      class="rounded-xl border border-primary-200 bg-primary-50 px-4 py-3 text-sm"
+      class="rounded-lg border border-primary-200 bg-primary-50 px-3 py-2 text-xs text-primary-700"
     >
-      <p class="font-medium text-primary-900">
+      <span class="font-medium text-primary-900">
         Plan {{ selectedPlan.name }} — {{ selectedPlan.price_label }}
-      </p>
-      <p class="mt-0.5 text-xs text-primary-700/80">
-        {{ selectedPlan.max_employees_label }} · 7 jours d'essai inclus
-      </p>
-    </div>
+      </span>
+      · {{ selectedPlan.max_employees_label }} · 7 jours d'essai inclus
+    </p>
 
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <div class="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
       <AuthField
         id="salon_name"
         v-model="salon_name"
