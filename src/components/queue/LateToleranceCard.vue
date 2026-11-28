@@ -102,7 +102,7 @@ async function save() {
             {{ preset }} min
           </button>
           <label
-            class="flex h-9 items-center gap-1 rounded-lg border pl-2 pr-2 text-sm focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50"
+            class="relative flex h-9 items-center gap-1 rounded-lg border pl-2 pr-2 text-sm focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50"
             :class="isPreset ? 'border-border bg-card' : 'border-primary-600 bg-primary-50'"
           >
             <span class="sr-only">Autre durée</span>
