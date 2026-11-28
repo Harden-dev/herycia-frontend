@@ -71,7 +71,7 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
 </script>
 
 <template>
-  <span class="tabular-nums">
+  <span class="relative tabular-nums">
     <span aria-hidden="true">{{ display }}</span>
     <span class="sr-only">{{ value }}</span>
   </span>
