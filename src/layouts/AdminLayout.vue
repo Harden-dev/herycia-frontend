@@ -24,7 +24,7 @@ watch(
 <template>
   <div class="flex h-screen overflow-hidden bg-secondary">
     <AdminSidebar class="hidden w-64 shrink-0 lg:flex" />
-    <main ref="mainRef" class="flex-1 overflow-y-auto">
+    <main ref="mainRef" class="relative flex-1 overflow-y-auto">
       <div class="p-4 md:p-6 lg:p-8">
         <RouterView v-slot="{ Component, route: viewRoute }">
           <Transition name="page" mode="out-in">

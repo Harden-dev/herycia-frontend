@@ -32,7 +32,7 @@ watch(
 <template>
   <div class="flex h-screen overflow-hidden bg-secondary">
     <AppSidebar class="hidden w-60 shrink-0 md:flex" />
-    <main ref="mainRef" class="flex-1 overflow-y-auto pb-16 md:pb-0">
+    <main ref="mainRef" class="relative flex-1 overflow-y-auto pb-16 md:pb-0">
       <div class="flex flex-col gap-4 p-4 md:p-6">
         <SubscriptionTrialBanner />
         <RouterView v-slot="{ Component, route: viewRoute }">
