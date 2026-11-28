@@ -18,12 +18,11 @@ function dismiss(id: number) {
     aria-label="Notifications"
   >
     <TransitionGroup
-      enter-active-class="transition duration-300 ease-out"
-      enter-from-class="translate-x-4 opacity-0"
-      enter-to-class="translate-x-0 opacity-100"
-      leave-active-class="transition duration-200 ease-in"
-      leave-from-class="translate-x-0 opacity-100"
-      leave-to-class="translate-x-4 opacity-0"
+      enter-active-class="transition-[opacity,translate,scale,filter] duration-500 ease-[var(--ease-spring)]"
+      enter-from-class="-translate-y-3 scale-95 opacity-0 blur-[2px]"
+      leave-active-class="absolute transition-[opacity,translate,scale] duration-200 ease-[var(--ease-in-quick)]"
+      leave-to-class="translate-x-6 scale-95 opacity-0"
+      move-class="transition-transform duration-300 ease-[var(--ease-out-expo)]"
     >
       <div
         v-for="item in toasts"

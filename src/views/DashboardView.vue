@@ -67,7 +67,14 @@ onMounted(async () => {
       <template v-if="loading">
         <Skeleton v-for="i in 4" :key="i" class="h-[120px] rounded-xl" />
       </template>
-      <DashboardMetricCard v-for="metric in metrics" v-else :key="metric.label" v-bind="metric" />
+      <DashboardMetricCard
+        v-for="(metric, index) in metrics"
+        v-else
+        :key="metric.label"
+        v-bind="metric"
+        class="m-rise"
+        :style="{ '--i': index }"
+      />
     </div>
 
     <template v-if="hasPremium">
