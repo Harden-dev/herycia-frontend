@@ -15,8 +15,9 @@ const props = withDefaults(
   },
 )
 
-/** Même rayon que les boutons de l'application ; seule la couleur change au survol. */
-const baseClasses = 'h-11 rounded-lg px-5 text-[15px] font-medium shadow-none transition-colors'
+/** Même rayon que les boutons de l'application ; la couleur change au survol, léger enfoncement au clic. */
+const baseClasses =
+  'h-11 rounded-lg px-5 text-[15px] font-medium shadow-none transition-[color,background-color,scale] duration-200 ease-[var(--ease-out-quart)] active:scale-[0.97]'
 
 const variantClasses = {
   primary: 'bg-primary-600 text-white hover:bg-primary-800 [&_svg]:text-white',

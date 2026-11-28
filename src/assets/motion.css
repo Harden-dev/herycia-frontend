@@ -1,0 +1,183 @@
+/* =======================================================
+   MOTION — tokens et primitives d'animation partagés.
+   Principes : courbes « out » franches (rapide au départ, posé à
+   l'arrivée), petites distances (4–12px), durées courtes (150–450ms),
+   cascade légère plutôt qu'effets spectaculaires.
+======================================================= */
+
+:root {
+  /* Courbes */
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quint: cubic-bezier(0.83, 0, 0.17, 1);
+  --ease-in-quick: cubic-bezier(0.4, 0, 1, 1);
+  /* Ressort léger (petit dépassement), approximé avec linear(). */
+  --ease-spring: linear(
+    0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017,
+    1.077 22.6%, 1.121 25.4%, 1.149 28.5%, 1.159 31.5%, 1.149 35.2%, 1.121 39%,
+    1.039 47.6%, 1.012 52.7%, 0.998 57.4%, 0.99 63.3%, 1.001 79.5%, 1
+  );
+
+  /* Durées */
+  --dur-fast: 150ms;
+  --dur-base: 260ms;
+  --dur-slow: 450ms;
+
+  /* Décalage entre éléments d'une cascade */
+  --stagger: 55ms;
+}
+
+/* ---------- Keyframes ---------- */
+
+@keyframes m-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+@keyframes m-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes m-grow-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes m-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+@keyframes m-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes m-shimmer {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* ---------- Primitives ---------- */
+
+/* Apparition en cascade : poser --i (index) sur chaque élément. */
+.m-rise {
+  animation: m-rise var(--dur-slow) var(--ease-out-expo) both;
+  animation-delay: calc(var(--i, 0) * var(--stagger));
+}
+
+/* Barre d'histogramme qui pousse depuis sa base. */
+.m-grow-y {
+  transform-origin: bottom;
+  animation: m-grow-y 700ms var(--ease-out-expo) both;
+  animation-delay: calc(120ms + var(--i, 0) * 45ms);
+}
+
+/* Tracé SVG qui se dessine (le <path> doit avoir pathLength="1"). */
+.m-draw {
+  stroke-dasharray: 1;
+  animation: m-draw 1100ms var(--ease-in-out-quint) both;
+}
+
+.m-fade-late {
+  animation: m-fade 700ms var(--ease-out-quart) 500ms both;
+}
+
+/* Point de graphique qui éclot après le passage du tracé. */
+.m-pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: m-pop 420ms var(--ease-spring) both;
+  animation-delay: calc(300ms + var(--i, 0) * 70ms);
+}
+
+/* Reflet qui balaie un squelette de chargement. */
+.m-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.m-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(255 255 255 / 0.55) 50%,
+    transparent 100%
+  );
+  animation: m-shimmer 1.6s var(--ease-in-out-quint) infinite;
+}
+.dark .m-shimmer::after {
+  background: linear-gradient(90deg, transparent 0%, rgb(255 255 255 / 0.06) 50%, transparent 100%);
+}
+
+/* ---------- Transition entre pages (<Transition name="page">) ---------- */
+
+.page-enter-active {
+  transition:
+    opacity var(--dur-base) var(--ease-out-quart),
+    transform var(--dur-slow) var(--ease-out-expo),
+    filter var(--dur-base) var(--ease-out-quart);
+}
+.page-leave-active {
+  transition:
+    opacity 120ms var(--ease-in-quick),
+    transform 120ms var(--ease-in-quick);
+}
+.page-enter-from {
+  opacity: 0;
+  transform: translateY(8px);
+  filter: blur(3px);
+}
+.page-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+
+/* ---------- Mouvement réduit ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .m-rise,
+  .m-grow-y,
+  .m-draw,
+  .m-fade-late,
+  .m-pop {
+    animation: none;
+  }
+  .m-shimmer::after {
+    animation: none;
+    display: none;
+  }
+  .page-enter-active,
+  .page-leave-active {
+    transition: opacity 1ms;
+  }
+  .page-enter-from,
+  .page-leave-to {
+    transform: none;
+    filter: none;
+  }
+}

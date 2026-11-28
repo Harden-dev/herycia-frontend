@@ -15,10 +15,10 @@ withDefaults(
 <template>
   <component
     :is="motion[as]"
-    :initial="{ opacity: 0, y }"
-    :while-in-view="{ opacity: 1, y: 0 }"
+    :initial="{ opacity: 0, y, filter: 'blur(4px)' }"
+    :while-in-view="{ opacity: 1, y: 0, filter: 'blur(0px)' }"
     :in-view-options="{ once: true, margin: '0px 0px -80px 0px' }"
-    :transition="{ duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] }"
+    :transition="{ duration: 0.75, delay, ease: [0.16, 1, 0.3, 1] }"
   >
     <slot />
   </component>

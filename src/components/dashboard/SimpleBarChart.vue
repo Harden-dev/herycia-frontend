@@ -23,18 +23,18 @@ function defaultFormat(n: number) {
 <template>
   <div class="flex h-48 items-end gap-2 sm:gap-3">
     <div
-      v-for="point in data"
+      v-for="(point, index) in data"
       :key="point.label"
       class="flex min-w-0 flex-1 flex-col items-center gap-2"
     >
-      <span class="text-[10px] font-medium text-muted-foreground">
+      <span class="m-rise text-[10px] font-medium text-muted-foreground" :style="{ '--i': index + 6 }">
         {{ (formatValue ?? defaultFormat)(point.value) }}
       </span>
       <div class="flex w-full flex-1 items-end">
         <div
-          class="w-full min-h-[4px] rounded-t-md transition-all duration-500"
+          class="m-grow-y w-full min-h-[4px] rounded-t-md transition-[height,filter] duration-500 ease-[var(--ease-out-expo)] hover:brightness-110"
           :class="barClass ?? 'bg-primary-600'"
-          :style="{ height: heightPercent(point.value) }"
+          :style="{ height: heightPercent(point.value), '--i': index }"
         />
       </div>
       <span class="truncate text-[10px] text-muted-foreground">{{ point.label }}</span>
