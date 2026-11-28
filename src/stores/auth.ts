@@ -130,7 +130,11 @@ export const useAuthStore = defineStore('auth', () => {
       const { access_token, user: authUser, subscription } = response.data
       if (subscription && authUser) authUser.subscription = subscription
       setSession(access_token, authUser)
-      if (authUser.role !== 'super_admin') void useSubscriptionStore().load()
+      // /me complète le salon (logo compris) que la réponse de connexion peut omettre.
+      if (authUser.role !== 'super_admin') {
+        void useSubscriptionStore().load()
+        void fetchMe({ logoutOnError: false })
+      }
       return response
     } catch (e) {
       error.value = getApiErrorMessage(e)
@@ -170,7 +174,8 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
-  async function fetchMe() {
+  /** `logoutOnError: false` : rafraîchissement d'appoint, un échec ne déconnecte pas. */
+  async function fetchMe({ logoutOnError = true }: { logoutOnError?: boolean } = {}) {
     if (!token.value) return
     try {
       const currentRole = user.value?.role
@@ -196,22 +201,28 @@ export const useAuthStore = defineStore('auth', () => {
       const response = await meRequest()
       if (!response.success) throw new Error(response.message)
       const { user: authUser, salon, subscription } = response.data
+      // Le salon imbriqué dans `user` peut omettre le logo : on le complète
+      // avec le salon renvoyé à part, sinon la sidebar n'affiche le logo
+      // qu'après un passage par les paramètres.
+      const salonLogo = ('logo_url' in salon ? salon.logo_url : null) ?? null
       const mergedUser: AuthenticatedUser = {
         ...authUser,
-        salon: authUser.salon ?? {
-          id: salon.id,
-          name: salon.name,
-          slug: salon.slug,
-          booking_link: salon.booking_link,
-          logo_url: 'logo_url' in salon ? salon.logo_url : null,
-        },
+        salon: authUser.salon
+          ? { ...authUser.salon, logo_url: authUser.salon.logo_url ?? salonLogo }
+          : {
+              id: salon.id,
+              name: salon.name,
+              slug: salon.slug,
+              booking_link: salon.booking_link,
+              logo_url: salonLogo,
+            },
       }
       setSession(token.value, mergedUser)
       hydrateStores(mergedUser, subscription)
       void useSubscriptionStore().load()
     } catch {
       // Si l'intercepteur a déjà déconnecté (avec un motif), ne pas effacer ce motif.
-      if (token.value) logout()
+      if (logoutOnError && token.value) logout()
     }
   }
 
