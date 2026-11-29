@@ -10,12 +10,31 @@ function defaultAuthedPath(role: string | undefined) {
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
+  // Nouvelle page : en haut ; lien vers une section (/#tarifs) : sous la barre de navigation.
+  scrollBehavior(to, from, savedPosition) {
+    if (savedPosition) return savedPosition
+    if (to.hash) return { el: to.hash, top: 80, behavior: to.path === from.path ? 'smooth' : 'auto' }
+    if (to.path !== from.path) return { top: 0 }
+  },
   routes: [
     {
       path: '/',
       name: 'landing',
       component: () => import('@/views/LandingPageView.vue'),
       meta: { seo: { index: true }, analytics: 'full' },
+    },
+    {
+      path: '/politique-de-confidentialite',
+      name: 'privacy',
+      component: () => import('@/views/PrivacyPolicyView.vue'),
+      meta: {
+        seo: {
+          title: 'Politique de confidentialité',
+          description: 'Quelles données passent par MANYAN, à quoi elles servent et comment exercer vos droits.',
+          index: true,
+        },
+        analytics: 'full',
+      },
     },
     {
       path: '/booking/:slug',

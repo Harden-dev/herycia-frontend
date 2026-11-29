@@ -108,6 +108,13 @@ function close() {
               Nous utilisons {{ toolNames }} pour comprendre comment le site est utilisé et
               l’améliorer. Ces outils ne démarrent qu’avec votre accord, et jamais dans l’espace
               de gestion des salons.
+              <RouterLink
+                v-if="route.name !== 'privacy'"
+                to="/politique-de-confidentialite"
+                class="font-medium text-foreground underline underline-offset-2 hover:no-underline"
+              >
+                En savoir plus
+              </RouterLink>
             </p>
           </div>
         </div>
