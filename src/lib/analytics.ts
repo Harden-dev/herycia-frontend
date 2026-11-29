@@ -105,6 +105,26 @@ export function analyticsPath(to: RouteLocationNormalized): string {
 let gaLoaded = false
 let clarityLoaded = false
 
+/**
+ * Injecte un script tiers une fois la page chargée et le navigateur au repos :
+ * GA et Clarity ne retardent plus l'affichage. Les appels faits entre-temps
+ * attendent dans la file de gtag() / clarity() et partent au chargement du script.
+ */
+function injectWhenIdle(src: string) {
+  const inject = () => {
+    const script = document.createElement('script')
+    script.async = true
+    script.src = src
+    document.head.appendChild(script)
+  }
+  const whenIdle = () =>
+    'requestIdleCallback' in window
+      ? window.requestIdleCallback(inject, { timeout: 3000 })
+      : setTimeout(inject, 1)
+  if (document.readyState === 'complete') whenIdle()
+  else window.addEventListener('load', whenIdle, { once: true })
+}
+
 function loadGoogleAnalytics(id: string) {
   if (gaLoaded) return
   gaLoaded = true
@@ -128,10 +148,7 @@ function loadGoogleAnalytics(id: string) {
     allow_ad_personalization_signals: false,
   })
 
-  const script = document.createElement('script')
-  script.async = true
-  script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`
-  document.head.appendChild(script)
+  injectWhenIdle(`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`)
 }
 
 function loadClarity(id: string) {
@@ -144,10 +161,7 @@ function loadClarity(id: string) {
   // Le visiteur a accepté : Clarity peut poser ses cookies (aucune publicité).
   window.clarity('consentv2', { ad_Storage: 'denied', analytics_Storage: 'granted' })
 
-  const script = document.createElement('script')
-  script.async = true
-  script.src = `https://www.clarity.ms/tag/${encodeURIComponent(id)}`
-  document.head.appendChild(script)
+  injectWhenIdle(`https://www.clarity.ms/tag/${encodeURIComponent(id)}`)
 }
 
 /**

@@ -10,6 +10,7 @@ import {
 } from '@tabler/icons-vue'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
+import brandIconUrl from '@/assets/brand/manyan-icon.webp'
 
 const route = useRoute()
 
@@ -32,7 +33,7 @@ function isActive(path: string, exact: boolean) {
   <aside class="flex h-full flex-col border-r border-border bg-card">
     <div class="border-b border-border p-4">
       <div class="flex items-center gap-3">
-        <img src="/manyan-icon.png" alt="" class="h-8 w-8 shrink-0 rounded-lg" />
+        <img :src="brandIconUrl" alt="" width="32" height="32" class="h-8 w-8 shrink-0 rounded-lg" />
         <div class="min-w-0">
           <p class="truncate text-sm font-semibold text-foreground">MANYAN</p>
           <p class="text-[11px] text-muted-foreground">Super Admin</p>

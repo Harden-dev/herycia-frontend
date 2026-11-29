@@ -22,7 +22,12 @@ const booking = route('/booking/salon-awa', { analytics: 'ga' }, '/booking/:slug
 const rdv = route('/rdv/secret-token', { analytics: 'ga', analyticsRedact: true }, '/rdv/:token')
 const dashboard = route('/dashboard')
 
-const scripts = () => Array.from(document.head.querySelectorAll('script')).map((s) => s.src)
+/** Scripts injectés, une fois le navigateur « au repos » (minuteries écoulées). */
+const scripts = () => {
+  vi.runAllTimers()
+  return injectedScripts()
+}
+const injectedScripts = () => Array.from(document.head.querySelectorAll('script')).map((s) => s.src)
 const pageViews = () =>
   (window.dataLayer ?? [])
     .map((entry) => Array.from(entry as ArrayLike<unknown>))
@@ -32,6 +37,7 @@ const pageViews = () =>
 let reload: ReturnType<typeof vi.fn<() => void>>
 
 beforeEach(() => {
+  vi.useFakeTimers()
   vi.stubEnv('VITE_GA_ID', GA)
   vi.stubEnv('VITE_CLARITY_ID', CLARITY)
   localStorage.clear()
@@ -46,6 +52,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  vi.useRealTimers()
   vi.unstubAllEnvs()
   vi.unstubAllGlobals()
 })
@@ -85,6 +92,13 @@ describe('trackRoute', () => {
       expect.stringContaining('clarity.ms/tag/clar123'),
     ])
     expect(pageViews()).toEqual(['https://manyan.test/'])
+  })
+
+  it('attend que le navigateur soit libre pour télécharger les scripts, sans perdre la page vue', () => {
+    saveConsent({ analytics: true, clarity: true }, landing)
+    expect(injectedScripts()).toEqual([])
+    expect(pageViews()).toEqual(['https://manyan.test/'])
+    expect(scripts()).toHaveLength(2)
   })
 
   it('n’envoie jamais le token de rendez-vous à GA', () => {
