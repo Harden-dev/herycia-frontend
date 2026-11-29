@@ -108,6 +108,13 @@ function close() {
               Nous utilisons {{ toolNames }} pour comprendre comment le site est utilisé et
               l’améliorer. Ces outils ne démarrent qu’avec votre accord, et jamais dans l’espace
               de gestion des salons.
+              <RouterLink
+                v-if="route.name !== 'privacy'"
+                to="/politique-de-confidentialite"
+                class="font-medium text-foreground underline underline-offset-2 hover:no-underline"
+              >
+                En savoir plus
+              </RouterLink>
             </p>
           </div>
         </div>
@@ -154,8 +161,10 @@ function close() {
         </ul>
 
         <!-- Refuser et Accepter ont le même poids visuel. -->
-        <div class="mt-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div class="mt-5 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+          <!-- Réouverture depuis « Gérer les cookies » : le détail est déjà ouvert, pas de bascule. -->
           <Button
+            v-if="!preferencesOpen"
             variant="ghost"
             size="sm"
             class="self-start"
@@ -170,7 +179,7 @@ function close() {
             />
           </Button>
 
-          <div class="flex flex-col gap-2 sm:flex-row">
+          <div class="flex flex-col gap-2 sm:ml-auto sm:flex-row sm:flex-wrap sm:justify-end">
             <Button v-if="preferencesOpen && consent" variant="ghost" @click="close">Annuler</Button>
             <Button variant="outline" @click="save({ analytics: false, clarity: false })">
               Tout refuser

@@ -19,7 +19,7 @@ const DISALLOWED = [
 ]
 
 /** Pages publiques à proposer aux moteurs de recherche. */
-const SITEMAP_PATHS = ['/', '/register']
+const SITEMAP_PATHS = ['/', '/register', '/politique-de-confidentialite']
 
 /**
  * SEO au build :

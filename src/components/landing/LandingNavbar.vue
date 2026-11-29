@@ -5,9 +5,9 @@ import BrandLogo from '@/components/brand/BrandLogo.vue'
 import LandingButton from '@/components/landing/LandingButton.vue'
 
 const links = [
-  { href: '#reservation', label: 'Parcours client' },
-  { href: '#au-salon', label: 'Au salon' },
-  { href: '#tarifs', label: 'Tarifs' },
+  { href: '/#reservation', label: 'Parcours client' },
+  { href: '/#au-salon', label: 'Au salon' },
+  { href: '/#tarifs', label: 'Tarifs' },
 ]
 
 /** Fond translucide + ombre douce dès qu'on quitte le haut de page. */
@@ -30,14 +30,14 @@ const scrolled = computed(() => y.value > 8)
       </RouterLink>
 
       <nav class="hidden items-center gap-7 md:flex" aria-label="Sections">
-        <a
+        <RouterLink
           v-for="link in links"
           :key="link.href"
-          :href="link.href"
+          :to="link.href"
           class="relative text-sm text-muted-foreground transition-colors duration-200 after:absolute after:-bottom-1 after:left-0 after:h-px after:w-full after:origin-right after:scale-x-0 after:bg-primary-500 after:transition-transform after:duration-300 after:ease-[var(--ease-out-expo)] hover:text-foreground hover:after:origin-left hover:after:scale-x-100"
         >
           {{ link.label }}
-        </a>
+        </RouterLink>
       </nav>
 
       <div class="flex shrink-0 items-center gap-1 sm:gap-2">

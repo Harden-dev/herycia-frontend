@@ -3,9 +3,9 @@ import BrandLogo from '@/components/brand/BrandLogo.vue'
 import { isAnalyticsConfigured, openCookiePreferences } from '@/lib/analytics'
 
 const links = [
-  { href: '#reservation', label: 'Parcours client' },
-  { href: '#au-salon', label: 'Au salon' },
-  { href: '#tarifs', label: 'Tarifs' },
+  { href: '/#reservation', label: 'Parcours client' },
+  { href: '/#au-salon', label: 'Au salon' },
+  { href: '/#tarifs', label: 'Tarifs' },
 ]
 </script>
 
@@ -19,11 +19,12 @@ const links = [
         </p>
       </div>
       <nav class="flex flex-wrap gap-x-8 gap-y-3 text-sm" aria-label="Pied de page">
-        <a v-for="link in links" :key="link.href" :href="link.href" class="text-white/70 hover:text-white">
+        <RouterLink v-for="link in links" :key="link.href" :to="link.href" class="text-white/70 hover:text-white">
           {{ link.label }}
-        </a>
+        </RouterLink>
         <RouterLink to="/login" class="text-white/70 hover:text-white">Se connecter</RouterLink>
         <RouterLink to="/register" class="text-white/70 hover:text-white">Créer un compte</RouterLink>
+        <RouterLink to="/politique-de-confidentialite" class="text-white/70 hover:text-white">Confidentialité</RouterLink>
         <button
           v-if="isAnalyticsConfigured()"
           type="button"
