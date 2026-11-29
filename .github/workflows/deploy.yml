@@ -6,6 +6,7 @@ name: Déploiement VPS
 # Configuration GitHub :
 #   Variables du dépôt (Settings → Secrets and variables → Actions → Variables) :
 #     VITE_API_URL, VITE_SITE_URL, VPS_PATH (défaut /var/www/manyan-front), VPS_PORT (défaut 22)
+#     VITE_GA_ID, VITE_CLARITY_ID (facultatifs : IDs publics, vides = pas de mesure d'audience)
 #   Secrets de l'environnement « production » (Settings → Environments → production) :
 #     VPS_HOST, VPS_USER, VPS_SSH_KEY, VPS_KNOWN_HOSTS
 # Mise en place du serveur : deploy/README.md
@@ -44,6 +45,8 @@ jobs:
     env:
       VITE_API_URL: ${{ vars.VITE_API_URL }}
       VITE_SITE_URL: ${{ vars.VITE_SITE_URL }}
+      VITE_GA_ID: ${{ vars.VITE_GA_ID }}
+      VITE_CLARITY_ID: ${{ vars.VITE_CLARITY_ID }}
 
     steps:
       - uses: actions/checkout@v4
@@ -64,6 +67,7 @@ jobs:
             exit 1
           fi
           [ -n "$VITE_SITE_URL" ] || echo "::warning::VITE_SITE_URL vide : pas d'URL canonique ni de sitemap."
+          [ -n "$VITE_GA_ID$VITE_CLARITY_ID" ] || echo "::warning::VITE_GA_ID et VITE_CLARITY_ID vides : pas de mesure d'audience."
 
       - name: Identifiant de version
         id: release
