@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import BrandLogo from '@/components/brand/BrandLogo.vue'
+import { isAnalyticsConfigured, openCookiePreferences } from '@/lib/analytics'
 
 const links = [
   { href: '#reservation', label: 'Parcours client' },
@@ -23,6 +24,14 @@ const links = [
         </a>
         <RouterLink to="/login" class="text-white/70 hover:text-white">Se connecter</RouterLink>
         <RouterLink to="/register" class="text-white/70 hover:text-white">Créer un compte</RouterLink>
+        <button
+          v-if="isAnalyticsConfigured()"
+          type="button"
+          class="text-white/70 hover:text-white"
+          @click="openCookiePreferences"
+        >
+          Gérer les cookies
+        </button>
       </nav>
     </div>
     <p class="mx-auto mt-10 max-w-6xl border-t border-white/10 pt-6 text-xs text-white/50">

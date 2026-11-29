@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { applyRouteSeo } from '@/lib/seo'
+import { trackRoute } from '@/lib/analytics'
 import { useAuthStore } from '@/stores/auth'
 import { useSubscriptionStore } from '@/stores/subscription'
 
@@ -14,31 +15,31 @@ const router = createRouter({
       path: '/',
       name: 'landing',
       component: () => import('@/views/LandingPageView.vue'),
-      meta: { seo: { index: true } },
+      meta: { seo: { index: true }, analytics: 'full' },
     },
     {
       path: '/booking/:slug',
       name: 'salon-booking',
       component: () => import('@/views/public/SalonBookingView.vue'),
-      meta: { seo: { title: 'Réserver en ligne', index: true }, publicBooking: true },
+      meta: { seo: { title: 'Réserver en ligne', index: true }, publicBooking: true, analytics: 'ga' },
     },
     {
       path: '/rdv/:token',
       name: 'rdv-track',
       component: () => import('@/views/public/BookingTrackView.vue'),
-      meta: { seo: { title: 'Suivi de rendez-vous' }, publicBooking: true },
+      meta: { seo: { title: 'Suivi de rendez-vous' }, publicBooking: true, analytics: 'ga', analyticsRedact: true },
     },
     {
       path: '/arrivee/:slug',
       name: 'checkin',
       component: () => import('@/views/public/CheckInView.vue'),
-      meta: { seo: { title: 'Arrivée au salon' }, publicBooking: true },
+      meta: { seo: { title: 'Arrivée au salon' }, publicBooking: true, analytics: 'ga' },
     },
     {
       path: '/file/:token',
       name: 'queue-track',
       component: () => import('@/views/public/QueueTrackView.vue'),
-      meta: { seo: { title: 'Votre place dans la file' }, publicBooking: true },
+      meta: { seo: { title: 'Votre place dans la file' }, publicBooking: true, analytics: 'ga', analyticsRedact: true },
     },
     {
       path: '/login',
@@ -49,7 +50,7 @@ const router = createRouter({
           path: '',
           name: 'login',
           component: () => import('@/views/auth/LoginView.vue'),
-          meta: { seo: { title: 'Connexion' } },
+          meta: { seo: { title: 'Connexion' }, analytics: 'ga' },
         },
       ],
     },
@@ -62,7 +63,7 @@ const router = createRouter({
           path: '',
           name: 'forgot-password',
           component: () => import('@/views/auth/ForgotPasswordView.vue'),
-          meta: { seo: { title: 'Mot de passe oublié' } },
+          meta: { seo: { title: 'Mot de passe oublié' }, analytics: 'ga' },
         },
       ],
     },
@@ -75,7 +76,7 @@ const router = createRouter({
           path: '',
           name: 'register',
           component: () => import('@/views/auth/RegisterView.vue'),
-          meta: { seo: { title: 'Créer le compte de votre salon', description: 'Créez le compte de votre salon et essayez gratuitement pendant 7 jours : réservation en ligne, QR d’arrivée et file d’attente.', index: true } },
+          meta: { seo: { title: 'Créer le compte de votre salon', description: 'Créez le compte de votre salon et essayez gratuitement pendant 7 jours : réservation en ligne, QR d’arrivée et file d’attente.', index: true }, analytics: 'ga' },
         },
       ],
     },
@@ -241,5 +242,7 @@ router.beforeEach(async (to) => {
 
 // Titre, description et indexation de chaque page (pages privées en noindex par défaut).
 router.afterEach((to) => applyRouteSeo(to))
+// Après le SEO : la page vue envoyée à GA porte le titre de la nouvelle page.
+router.afterEach((to) => trackRoute(to))
 
 export default router

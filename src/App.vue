@@ -2,6 +2,7 @@
 import { onMounted } from 'vue'
 import { RouterView } from 'vue-router'
 import Toaster from '@/components/ui/toast/Toaster.vue'
+import CookieConsent from '@/components/shared/CookieConsent.vue'
 import { useAuthStore } from '@/stores/auth'
 
 const authStore = useAuthStore()
@@ -14,4 +15,5 @@ onMounted(() => {
 <template>
   <RouterView />
   <Toaster />
+  <CookieConsent />
 </template>
